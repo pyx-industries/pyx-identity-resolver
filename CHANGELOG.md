@@ -5,6 +5,7 @@
 
 ### Bug Fixes
 
+* **docker:** install only production dependencies in the images
 * **deps:** move body-parser to 1.20.9 so a compressed request cannot stop the service
 
 
