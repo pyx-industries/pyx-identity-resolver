@@ -1,3 +1,33 @@
+# Build stage: installs every dependency, including the Nest CLI and the
+# TypeScript compiler, and compiles the service into dist/. Only dist/ is
+# copied into the image below.
+FROM public.ecr.aws/lambda/nodejs:22 AS build
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+COPY app/package*.json .
+
+RUN npm ci
+
+# The Nest configuration, the TypeScript configuration and app/src are copied
+# below, so a node_modules or dist directory in a local checkout cannot replace
+# the clean install above.
+COPY app/nest-cli.json app/tsconfig*.json ./
+COPY app/src ./src
+
+RUN npm run build
+
+# Production dependencies only, installed from the lockfile. Only node_modules
+# is copied into the image below, so the project's package-lock.json and the
+# npm cache stay out of it.
+FROM public.ecr.aws/lambda/nodejs:22 AS deps
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+COPY app/package*.json .
+
+RUN npm ci --omit=dev
+
 FROM public.ecr.aws/lambda/nodejs:22
 
 LABEL org.opencontainers.image.source="https://github.com/pyx-industries/pyx-identity-resolver"
@@ -14,13 +44,11 @@ COPY version.json .
 
 RUN mv version.json $(dirname ${LAMBDA_TASK_ROOT})
 
-COPY app/package*.json .
+COPY app/package.json .
 
-RUN npm ci
+COPY --from=deps ${LAMBDA_TASK_ROOT}/node_modules ./node_modules
 
-COPY app/ .
-
-RUN npm run build
+COPY --from=build ${LAMBDA_TASK_ROOT}/dist ./dist
 
 # Pass the name of the function handler as an argument to the runtime
 CMD ["dist/main.handler"]
