@@ -18,6 +18,100 @@ for the user-facing version.
 
 ---
 
+## v4.0.2 (2026-11-XX)
+
+Container image: `ghcr.io/pyx-industries/pyx-identity-resolver:4.0.2`
+(plus `:4.0.2-serverless`; see Known limits).
+
+No migration guide: the API is unchanged, the base path stays
+`/api/v4`, and stored data needs no migration.
+
+### What changed
+
+v4.0.2 is a security patch on the 4.0 line. It moves `body-parser` to
+1.20.9, so a compressed request can no longer stop the service.
+Development dependencies are also no longer installed in the published
+images.
+
+#### Security fix in dependencies
+
+- `body-parser` moves from 1.20.2 to 1.20.9 through an `overrides`
+  entry, because `@nestjs/platform-express` 10.3.10 and `express`
+  4.19.2 pin 1.20.2 exactly.
+- This clears GHSA-27r3-jxmh-p828 (high). Before 1.20.9, a request
+  whose gzip body had trailing bytes after the compressed frame stopped
+  the Node.js process. Such a request is now answered like any other,
+  and the service keeps running.
+- It also clears GHSA-qwcr-r2fm-qrc7 (high).
+
+#### Images install only production dependencies
+
+- Both images are now built in stages. The published image holds the
+  compiled service, its production dependencies and `package.json`. The
+  compiler, the test runner and the other development dependencies are
+  no longer installed in it. The `src` directory and the project's
+  `package-lock.json` are no longer copied into it.
+- `handlebars` 4.7.8 and `websocket-driver` 0.7.4, which have critical
+  advisories, are no longer installed in the images. They were
+  development dependencies, brought in by the documentation generator
+  `@compodoc/compodoc`. No source file of the service imports them.
+- The migration command is unchanged: `yarn migrate:v4` in the standard
+  image, with the same options. It now runs the compiled migration.
+- Other `package.json` scripts that need development tools, such as
+  `start`, `build`, `test` and `lint`, no longer run inside the
+  images. Run them from a source checkout. The images' own
+  start commands are unchanged.
+- In a source checkout, `npm run migrate:v4` now runs the compiled
+  migration in `dist`, so build first. To run the migration straight
+  from the TypeScript source, use `npm run migrate:v4:dev`.
+- A locally built image no longer contains `app/.env.development.local`,
+  `app/.env.test.local` or the `.env.*.example` templates from the
+  checkout. Pass settings to the container as environment variables, as
+  `docker-compose.yaml` does. The published images never contained a
+  `.env.*.local` file.
+
+#### Behaviour that changes with the update
+
+These changes affect only clients that send URL-encoded (form) bodies.
+The resolver's API takes JSON.
+
+- **Deeply nested form bodies.** A form body nested more than 32 levels
+  deep is now rejected, and the resolver answers it with HTTP 500.
+- **Form parsing.** Form bodies are now parsed with `qs` 6.16.2 instead
+  of 6.11.0, which changes how some array fields are parsed. A
+  registration sent as a form with array fields can now be answered with
+  a 400. Sending JSON avoids it.
+
+#### Node.js runtime
+
+Both images are rebuilt on their Node.js 22 base images, `node:22-alpine`
+for the standard image and `public.ecr.aws/lambda/nodejs:22` for the
+serverless image.
+
+### Known limits
+
+- The 4.0.1 notes state that the serverless image does not start under
+  the AWS Lambda Node.js 22 runtime. The 4.0.2 serverless image has not
+  been run on AWS Lambda, so treat that limit as still in place. This
+  release changes how `Dockerfile.serverless` installs dependencies. It
+  does not change the handler code.
+- Advisories rated high remain in production dependencies that the
+  images still install, including `decode-uri-component`,
+  `follow-redirects`, `js-yaml`, `multer`, `path-to-regexp` and
+  `picomatch`. One of them, GHSA-mrwp-f3q8-3g9p in `follow-redirects`
+  1.16.1, is not a denial-of-service advisory: headers listed in
+  `sensitiveHeaders` can be kept on a redirect to another origin when
+  that list is an array created in another JavaScript realm.
+
+### Action required for operators
+
+1. **Pull the v4.0.2 standard image:**
+   `docker pull ghcr.io/pyx-industries/pyx-identity-resolver:4.0.2`,
+   then restart the service. No configuration change or data migration
+   is needed.
+
+---
+
 ## v4.0.1 (2026-10-23)
 
 Container image: `ghcr.io/pyx-industries/pyx-identity-resolver:4.0.1`

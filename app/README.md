@@ -16,19 +16,13 @@ To get the Identity Resolver up and running quickly, follow these steps:
    cd pyx-identity-resolver/app
    ```
 
-2. Create the environment file:
-
-   ```bash
-   cp .env.development.local.example .env.development.local
-   ```
-
-3. Start the application using Docker Compose:
+2. Start the application using Docker Compose:
 
    ```bash
    docker compose -f ../docker-compose.yaml up -d;
    ```
 
-4. Access the API documentation at [http://localhost:3000/api](http://localhost:3000/api)
+3. Access the API documentation at [http://localhost:3000/api](http://localhost:3000/api)
 
 For more detailed setup and configuration options, refer to the sections below.
 
@@ -191,7 +185,10 @@ When using Docker Compose for development, keep the following points in mind:
 
    This approach allows you to see your changes immediately without rebuilding the container.
 
-3. Remember that any changes to environment variables or Docker-related configurations will require a rebuild of the container.
+3. The Compose container takes its settings from the `environment` list in `docker-compose.yaml`.
+   It does not read `app/.env.development.local`, which applies when you run the app from source (`npm run start:dev`).
+   To change a setting for the container, edit that list and run `docker compose -f ../docker-compose.yaml up -d` again.
+   A change to a Dockerfile needs `docker compose -f ../docker-compose.yaml up -d --build`.
 
 ## API Documentation
 
@@ -220,6 +217,9 @@ Prerequisites for running E2E tests locally:
 ```bash
 cp .env.test.local.example .env.test.local
 ```
+
+   The E2E test runner reads this file on your machine.
+   The Compose container does not read it, so the settings the container needs come from its `environment` list in step 2.
 
 2. Update the docker-compose.yaml file to use the correct environment variables for the test environment.
 
