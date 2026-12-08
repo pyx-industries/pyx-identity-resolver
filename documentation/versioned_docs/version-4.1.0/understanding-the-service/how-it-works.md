@@ -173,6 +173,34 @@ Since the same link type might have variants registered with different
 languages, mime types, and publisher contexts,
 the resolver follows a precedence chain to find the most specific match.
 
+### Access roles are applied first
+
+A link can be tagged for certain audiences with `accessRole`,
+for example `untp:accessRole#Auditor`.
+When a request includes `?accessRole=`,
+the resolver first leaves out the links that are tagged only for other roles.
+Links without an `accessRole` are for everyone, so they always stay.
+
+Everything else on this page then works with the links that are left.
+This is true for redirects and for linksets.
+When a request does not include `?accessRole=`, no links are left out.
+
+The default link is not chosen again after this step.
+If the default link is tagged only for other roles,
+a request with `?accessRole=` and no link type gets a `404 Not Found` response,
+even when other links are left.
+A default link without an `accessRole` avoids this.
+
+:::warning Access roles do not protect links
+The person making the request chooses the role, and the resolver does not check it.
+Access roles help people find the right link. They are not access control.
+If the information is sensitive, protect it where it is stored,
+for example with a login or encryption.
+:::
+
+Access roles follow the UNTP
+[variant-based disclosure](https://untp.unece.org/docs/design-patterns/VariantBasedDisclosure) design pattern.
+
 ### A scenario
 
 Imagine a consumer in Australia scans a product code on their phone.
