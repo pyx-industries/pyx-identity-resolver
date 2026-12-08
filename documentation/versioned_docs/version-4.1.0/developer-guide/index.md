@@ -245,6 +245,23 @@ Both are accepted for backwards compatibility, but `description` is preferred;
 `itemDescription` was deprecated in v3.0.0 and remains accepted as an alias.
 :::
 
+#### Tag links with access roles
+
+To tag a link for certain audiences, add `accessRole` to its entry in `responses[]`:
+
+```json
+"accessRole": ["untp:accessRole#Auditor", "untp:accessRole#Regulator"]
+```
+
+Use the full form when you register a link.
+The short form (`auditor`) is rejected with a `400` response.
+It only works in the `?accessRole=` query parameter when resolving,
+where `auditor` is expanded to `untp:accessRole#Auditor`.
+
+Leave `accessRole` out if the link is for everyone.
+Access roles filter results, but they do not protect links.
+See [Access roles are applied first](../understanding-the-service/how-it-works.md#access-roles-are-applied-first).
+
 #### Variant fields
 
 Every entry in the `responses[]` array (a "variant") accepts the following fields. The full Swagger UI at `/api` is generated from the same DTOs and is the authoritative source for shape and validation.
@@ -262,7 +279,7 @@ Every entry in the `responses[]` array (a "variant") accepts the following field
 | `defaultMimeType` | boolean | yes | Marks this variant as the preferred MIME type within its `(linkType, context)` group. Only one variant per `(linkType, context)` may set this to `true`. |
 | `fwqs` | boolean | yes | Forward query string flag (see [`fwqs`](#forward-query-string-fwqs) above). |
 | `active` | boolean | yes | Whether the variant is served at resolution time. Set to `false` on soft delete; remains in the document but is omitted from the linkset. |
-| `accessRole` | string[] | no | UNTP access roles that may retrieve this variant under variant-based disclosure. Values follow the URI pattern `untp:accessRole#RoleName` (`Anonymous`, `Customer`, `Regulator`, `Recycler`, `Auditor`, `Owner`); shorthand forms such as `customer` are expanded at resolution time. |
+| `accessRole` | string[] | no | UNTP access roles this variant is meant for, used to filter results (see [Tag links with access roles](#tag-links-with-access-roles)). Values follow the URI pattern `untp:accessRole#RoleName` (`Anonymous`, `Customer`, `Regulator`, `Recycler`, `Auditor`, `Owner`); shorthand forms such as `customer` are accepted only in the `?accessRole=` query parameter. |
 | `encryptionMethod` | string | no | Encryption applied to the target content. One of `none`, `AES-128`, `AES-256`. Documents the encryption scheme; the resolver does not perform decryption itself (see `fwqs` + `decryptionKey` for key forwarding). |
 | `method` | string | no | HTTP method the target URL expects (`GET`, `POST`, etc.). Advisory metadata for clients; the resolver itself only issues redirects, not requests. |
 | `public` | boolean | no | Indicates the URL itself is safe to publish in a public directory. Distinct from `accessRole` and `encryptionMethod`, which govern who may *retrieve or decrypt* the resource. A link may be `public: true` while still requiring an authorised role to fetch the content. An explicit `public: false` round-trips and is preserved separately from "not set". |

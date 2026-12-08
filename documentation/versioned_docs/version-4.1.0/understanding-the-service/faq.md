@@ -45,10 +45,16 @@ regardless of who you are.
 Whether you can actually access that URL
 is up to the resource owner, not the resolver.
 
-Additionally, identifier owners can register responses
-with access role restrictions.
-These responses are only visible to authorised users
-who present the right credentials during resolution.
+Identifier owners can also tag responses for certain audiences with access roles,
+such as `Customer` or `Auditor`.
+A request can ask for one role with `?accessRole=`,
+and the resolver then leaves out responses tagged only for other roles.
+This helps people find the right link, but it does not restrict access:
+the person making the request chooses the role, the resolver does not check it,
+and a request without `?accessRole=` can reach every active response.
+If the information is sensitive, protect it at the target URL,
+for example with a login or encryption.
+See [Access roles are applied first](./how-it-works.md#access-roles-are-applied-first).
 
 ## What happens if an identifier is not registered?
 
