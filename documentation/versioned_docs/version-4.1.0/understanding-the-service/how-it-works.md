@@ -247,6 +247,15 @@ gate matching at the front of the cascade.
 | 5 | linkType |
 | 6 | `defaultLinkType` |
 
+### What the resolver does not consider
+
+The resolver never looks at a link's `encryptionMethod` when it chooses a response.
+It looks at `accessRole` only when the request includes `?accessRole=`.
+
+This applies to every step above, including the default link type.
+So the default link can send people to an encrypted file they cannot read.
+See [Choosing a good default](#choosing-a-good-default).
+
 :::tip Two branches, not one chain
 Steps 1-5 and step 6 are **separate branches**, not a single fallback chain.
 If a user requests a specific link type and no response matches (steps 1-5),
@@ -284,6 +293,26 @@ on any existing response in the same scope.
 This means the most recently registered default always wins —
 you do not need to manually unset previous defaults.
 :::
+
+### When no link is flagged
+
+If no active link in a scope has the default flag,
+the resolver gives the flag to the first active link in that scope.
+It does this when links are registered and when a link is updated or deleted.
+Inactive links never hold a default flag.
+
+This means an identifier with at least one active link always has a default,
+even if you did not choose it.
+
+### Choosing a good default
+
+- Register a public link for the identifier, such as a product page, and set `defaultLinkType: true` on it.
+  Public here means not encrypted and without an `accessRole`.
+- Do not set `defaultLinkType: true` on an encrypted link.
+- Do not leave the flag unset on every link.
+  The first active link becomes the default, and it might be an encrypted one.
+
+### Why defaults matter
 
 Defaults matter because they guarantee
 that resolution always produces a result.
