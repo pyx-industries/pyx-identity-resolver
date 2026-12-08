@@ -207,7 +207,7 @@ curl -X POST https://your-resolver.example.com/api/v4/resolver \
         "defaultContext": true,
         "fwqs": false,
         "active": true,
-        "linkType": "acme:sustainabilityInfo",
+        "linkType": "gs1:sustainabilityInfo",
         "hreflang": ["en"],
         "context": "au",
         "title": "Sustainability Information",
@@ -220,7 +220,7 @@ curl -X POST https://your-resolver.example.com/api/v4/resolver \
         "defaultContext": true,
         "fwqs": false,
         "active": true,
-        "linkType": "acme:productDatasheet",
+        "linkType": "gs1:pip",
         "hreflang": ["en"],
         "context": "au",
         "title": "Product Datasheet",
@@ -251,7 +251,7 @@ Every entry in the `responses[]` array (a "variant") accepts the following field
 
 | Field | Type | Required | Purpose |
 |---|---|---|---|
-| `linkType` | string | yes | The link relation type (`prefix:key`, e.g. `acme:sustainabilityInfo`). Validated against the vocabulary for the namespace's prefix. |
+| `linkType` | string | yes | The link relation type (`prefix:key`, e.g. `gs1:sustainabilityInfo`). Validated against the vocabulary for the namespace's prefix. |
 | `title` | string | yes | Human-readable label for the link. |
 | `targetUrl` | string (URL) | yes | The URL the link resolves to. |
 | `mimeType` | string | yes | Any RFC 6838 well-formed media type (e.g. `text/html`, `application/pdf`, `application/vnd.acme.sbom+json`). Custom and vendor-prefixed types are accepted; the value is not constrained to a registry. |
@@ -310,7 +310,7 @@ A common use case is passing a `decryptionKey`
 to a target that hosts encrypted content:
 
 ```
-GET /api/v4/acme/01/12345?linkType=acme:certificationInfo&decryptionKey=a3f2b8c1
+GET /api/v4/acme/01/12345?linkType=gs1:certificationInfo&decryptionKey=a3f2b8c1
 ```
 
 If the matched response has `fwqs: true`,
@@ -527,13 +527,13 @@ see [How It Works](../understanding-the-service/how-it-works).
 Request the sustainability information for product `12345`:
 
 ```bash
-curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=acme:sustainabilityInfo
+curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=gs1:sustainabilityInfo
 ```
 
-The resolver responds with a **307 redirect** to the target URL:
+The resolver responds with a **302 redirect** to the target URL:
 
 ```
-< HTTP/1.1 307 Temporary Redirect
+< HTTP/1.1 302 Found
 < Location: https://acme.example.com/products/12345/sustainability
 < Link: <https://your-resolver.example.com/api/v4/acme/01/12345?linkType=all>; rel="linkset"; type="application/linkset+json"
 ```
@@ -545,14 +545,14 @@ The path structure is `/{namespace}/{identifierKeyType AI}/{identifierKey}`.
 For qualified identifiers, append the qualifier segments:
 
 ```bash
-curl -v https://your-resolver.example.com/api/v4/acme/01/12345/10/A1B2C3?linkType=acme:sustainabilityInfo
+curl -v https://your-resolver.example.com/api/v4/acme/01/12345/10/A1B2C3?linkType=gs1:sustainabilityInfo
 ```
 
 #### Additional query parameters
 
 | Parameter | Description |
 |---|---|
-| `linkType` | The link type to resolve (e.g. `acme:sustainabilityInfo`), or `all` for the full linkset |
+| `linkType` | The link type to resolve (e.g. `gs1:sustainabilityInfo`), or `all` for the full linkset |
 | `accessRole` | Access role for variant-based disclosure filtering. Accepts a full URI (e.g. `myscheme:role#Admin`) or a shorthand like `customer` or `regulator` (expanded to `untp:accessRole#Customer` by default) |
 | `decryptionKey` | Shared secret forwarded to the target URL when `fwqs` (forward query string) is enabled on the matched response |
 
@@ -569,7 +569,7 @@ is not yet implemented.
 For example, to request a variant that advertises Australian English:
 
 ```bash
-curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=acme:sustainabilityInfo \
+curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=gs1:sustainabilityInfo \
   -H "Accept-Language: en-AU"
 ```
 
@@ -587,7 +587,7 @@ to match against the `mimeType` field on registered responses.
 For example, to prefer a PDF version:
 
 ```bash
-curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=acme:sustainabilityInfo \
+curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=gs1:sustainabilityInfo \
   -H "Accept: application/pdf"
 ```
 
@@ -635,7 +635,7 @@ Example response:
           "hreflang": ["en"]
         }
       ],
-      "https://your-resolver.example.com/api/v4/voc/productDatasheet": [
+      "https://your-resolver.example.com/api/v4/voc/pip": [
         {
           "href": "https://acme.example.com/products/12345/datasheet",
           "title": "Product Datasheet",
@@ -651,7 +651,7 @@ Example response:
 :::info Link type URLs in the linkset
 Notice that the link type keys in the linkset are full URLs
 (e.g., `https://your-resolver.example.com/api/v4/voc/sustainabilityInfo`),
-not the prefixed form you used during registration (`acme:sustainabilityInfo`).
+not the prefixed form you used during registration (`gs1:sustainabilityInfo`).
 The resolver automatically expands the namespace prefix
 into the full vocabulary URL when building the linkset.
 :::
