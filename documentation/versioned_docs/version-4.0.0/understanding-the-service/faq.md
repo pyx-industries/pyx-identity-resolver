@@ -108,7 +108,7 @@ There is nothing product-specific in the service itself.
 
 It depends on the request:
 
-- **Specific link type** — The resolver redirects (HTTP 307) to the target URL
+- **Specific link type** — The resolver redirects (HTTP 302) to the target URL
   of the best matching response.
   The response also includes Link headers and a linkset
   so clients can discover other available links.

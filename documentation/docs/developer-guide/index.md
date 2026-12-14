@@ -530,10 +530,10 @@ Request the sustainability information for product `12345`:
 curl -v https://your-resolver.example.com/api/v4/acme/01/12345?linkType=acme:sustainabilityInfo
 ```
 
-The resolver responds with a **307 redirect** to the target URL:
+The resolver responds with a **302 redirect** to the target URL:
 
 ```
-< HTTP/1.1 307 Temporary Redirect
+< HTTP/1.1 302 Found
 < Location: https://acme.example.com/products/12345/sustainability
 < Link: <https://your-resolver.example.com/api/v4/acme/01/12345?linkType=all>; rel="linkset"; type="application/linkset+json"
 ```
